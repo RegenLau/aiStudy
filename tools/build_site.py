@@ -24,8 +24,9 @@ REPO_URL = "https://github.com/RegenLau/aiStudy"
 TOP_PAGES = ["进度.md", "学习路线.md"]
 SECTIONS = ["课程", "问答", "练习"]
 
-# 只要写了 markdown_extensions，Zensical 就不再用它的默认扩展，所以这里照抄 Zensical 0.1 的默认设置，
-# 只改了一处：toc 的锚点规则。默认规则会丢掉中文，课程目录里按 GitHub 规则写的 #第-1-步… 就会失效。
+# 只要写了 markdown_extensions，Zensical 就不再用它的默认扩展，所以这里沿用 Zensical 0.1 的默认设置并调整两处：
+# 1. toc 的锚点规则保留中文，避免按 GitHub 规则写的 #第-1-步… 失效；
+# 2. 不启用 pymdownx.betterem，避免中文括号紧邻粗体（如 **下一课（...）**会讲）渲染出原始 **。
 MARKDOWN_EXTENSIONS = {
     "abbr": {},
     "admonition": {},
@@ -35,7 +36,6 @@ MARKDOWN_EXTENSIONS = {
     "md_in_html": {},
     "toc": {"permalink": True, "slugify": {"object": "pymdownx.slugs.slugify", "kwds": {"case": "lower"}}},
     "pymdownx.arithmatex": {"generic": True},
-    "pymdownx.betterem": {},
     "pymdownx.caret": {},
     "pymdownx.details": {},
     "pymdownx.emoji": {
@@ -53,6 +53,25 @@ MARKDOWN_EXTENSIONS = {
     "pymdownx.tasklist": {"custom_checkbox": True},
     "pymdownx.tilde": {},
 }
+
+SITE_CSS = ROOT / "tools" / "site.css"
+
+THEME_PALETTE = [
+    {
+        "media": "(prefers-color-scheme)",
+        "toggle": {"icon": "lucide/sun-moon", "name": "当前跟随系统，点击切换到浅色模式"},
+    },
+    {
+        "media": "(prefers-color-scheme: light)",
+        "scheme": "default",
+        "toggle": {"icon": "lucide/sun", "name": "当前浅色模式，点击切换到深色模式"},
+    },
+    {
+        "media": "(prefers-color-scheme: dark)",
+        "scheme": "slate",
+        "toggle": {"icon": "lucide/moon", "name": "当前深色模式，点击跟随系统"},
+    },
+]
 
 
 def natural_key(path):
@@ -76,12 +95,69 @@ def section_title(folder):
     return re.sub(r"^阶段(\d+)-", r"阶段 \1：", folder.name)
 
 
-def fix_directory_links(md_file):
-    # 仓库里写 [课程](课程/) 方便在 GitHub 上看目录；网站里目录要指向生成的 index.md
+LIST_ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+")
+FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+
+
+def normalize_markdown(md_file):
+    """构建期规范化副本 Markdown（不改动源码仓正本），抹平 GitHub/Obsidian 与 Python-Markdown 的渲染差异。"""
     text = md_file.read_text(encoding="utf-8")
-    fixed = re.sub(r"\]\(((?!https?:)[^)\s#]+/)\)", r"](\1index.md)", text)
-    if fixed != text:
-        md_file.write_text(fixed, encoding="utf-8")
+    # 1. 目录链接指向生成的 index.md
+    text = re.sub(r"\]\(((?!https?:)[^)\s#]+/)\)", r"](\1index.md)", text)
+
+    lines = text.splitlines()
+
+    # 2. 保留课头元信息卡（紧跟 H1 的第一个引用块）内的单换行，并防止 ISO 日期在窄屏断行
+    h1_idx = next((i for i, line in enumerate(lines) if line.startswith("# ")), None)
+    if h1_idx is not None:
+        i = h1_idx + 1
+        while i < len(lines) and not lines[i].strip():
+            i += 1
+        if i < len(lines) and lines[i].startswith(">"):
+            end = i
+            while end < len(lines) and lines[end].startswith(">"):
+                end += 1
+            for k in range(i, end):
+                lines[k] = re.sub(r"\b(\d{4}-\d{2}-\d{2})\b", r'<span class="meta-date">\1</span>', lines[k])
+            for k in range(i, end - 1):
+                cur_body = lines[k][1:].strip()
+                nxt_body = lines[k + 1][1:].strip()
+                if cur_body and nxt_body and not lines[k].endswith("  "):
+                    lines[k] = lines[k] + "  "
+
+    # 3. 为无前置空行的紧凑列表补空行，防止 Python-Markdown 把列表项合并进上一段
+    out = []
+    in_fence = False
+    fence_char = ""
+    for line in lines:
+        fence_match = FENCE_RE.match(line)
+        if fence_match:
+            marker = fence_match.group(1)[0]
+            if not in_fence:
+                in_fence = True
+                fence_char = marker
+            elif marker == fence_char:
+                in_fence = False
+                fence_char = ""
+            out.append(line)
+            continue
+
+        if not in_fence and LIST_ITEM_RE.match(line) and out:
+            prev = out[-1]
+            prev_stripped = prev.strip()
+            is_plain_para = (
+                bool(prev_stripped)
+                and not LIST_ITEM_RE.match(prev)
+                and not prev.startswith(("  ", "\t"))
+                and not prev_stripped.startswith(("#", ">", "|", "<", "---", "***", "___"))
+            )
+            if is_plain_para:
+                out.append("")
+        out.append(line)
+
+    normalized = "\n".join(out) + ("\n" if text.endswith("\n") else "")
+    if normalized != md_file.read_text(encoding="utf-8"):
+        md_file.write_text(normalized, encoding="utf-8")
 
 
 def ensure_index(folder):
@@ -134,8 +210,12 @@ def prepare():
         shutil.copy(ROOT / name, DOCS / name)
     for name in SECTIONS:
         shutil.copytree(ROOT / name, DOCS / name, ignore=shutil.ignore_patterns(".DS_Store"))
+    if SITE_CSS.exists():
+        assets_dir = DOCS / "assets"
+        assets_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy(SITE_CSS, assets_dir / "site.css")
     for md_file in DOCS.rglob("*.md"):
-        fix_directory_links(md_file)
+        normalize_markdown(md_file)
 
     nav = [{"首页": "index.md"}, *TOP_PAGES]
     nav += [{name: nav_for(DOCS / name)} for name in SECTIONS]
@@ -149,22 +229,32 @@ def prepare():
         "site_dir": "site",
         # 演示页是和课程放在一起的 HTML 文件，用 .html 形式的地址，课程里的相对链接才不会错位
         "use_directory_urls": False,
+        "extra_css": ["assets/site.css"],
         "nav": nav,
     }
     theme = {
         "language": "zh",
+        "font": False,
         "features": [
             "navigation.indexes",
             "navigation.sections",
             "navigation.expand",
+            "navigation.path",
             "navigation.footer",
             "navigation.top",
+            "navigation.tracking",
+            "toc.follow",
             "search.highlight",
             "content.code.copy",
         ],
     }
     lines = ["[project]"] + [f"{k} = {toml_value(v)}" for k, v in project.items()]
     lines += ["", "[project.theme]"] + [f"{k} = {toml_value(v)}" for k, v in theme.items()]
+    for entry in THEME_PALETTE:
+        lines.append("")
+        lines.append("[[project.theme.palette]]")
+        for k, v in entry.items():
+            lines.append(f"{k} = {toml_value(v)}")
     lines += ["", "[project.markdown_extensions]"]
     lines += [f"{json.dumps(k)} = {toml_value(v)}" for k, v in MARKDOWN_EXTENSIONS.items()]
     (BUILD / "zensical.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -5,89 +5,645 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>演示：模型怎么一个 token 一个 token 地写回答</title>
 <style>
-  :root { --fg: #1f2328; --muted: #656d76; --line: #d0d7de; --accent: #0969da; --bad: #cf222e; --bg-soft: #f6f8fa; }
+  /* 色彩与排版 Token 同步自 tools/设计规范.md（改动本页样式须同步更新规范） */
+  :root {
+    --site-bg-page: #FAF9F6;
+    --site-bg-surface: #FFFFFF;
+    --site-bg-subtle: #F3F1EC;
+    --site-bg-callout: #F2F5F7;
+    --site-bg-hover: rgba(28, 27, 25, 0.04);
+    --site-ink-primary: #1C1B19;
+    --site-ink-secondary: #52504B;
+    --site-ink-muted: #74716A;
+    --site-border-subtle: #E6E3DC;
+    --site-border-strong: #D1CCC1;
+    --site-callout-border: #DCE5EA;
+    --site-accent: #1F5D7A;
+    --site-accent-hover: #16455B;
+    --site-accent-soft: rgba(31, 93, 122, 0.08);
+    --site-accent-border: rgba(31, 93, 122, 0.30);
+    --site-danger: #B9382C;
+    --site-danger-bg: #FDF3F2;
+    --site-danger-border: #F0D2CF;
+    --site-success: #236B4E;
+    --site-success-bg: #F0F7F4;
+    --site-token-bg: #E1EFF5;
+    --site-radius-sm: 6px;
+    --site-radius-md: 10px;
+    --site-radius-lg: 14px;
+    --site-shadow-sm: 0 1px 2px rgba(28, 27, 25, 0.04);
+    --site-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+    --site-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+    --site-font-mono: "Sarasa Mono SC", "Maple Mono NF CN", "SF Mono", ui-monospace, Menlo, Consolas, "PingFang SC", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --site-bg-page: #151618;
+      --site-bg-surface: #1C1E21;
+      --site-bg-subtle: #23262B;
+      --site-bg-callout: #1A2228;
+      --site-bg-hover: rgba(232, 230, 225, 0.05);
+      --site-ink-primary: #E8E6E1;
+      --site-ink-secondary: #AAA79F;
+      --site-ink-muted: #8A8780;
+      --site-border-subtle: #2A2D33;
+      --site-border-strong: #3D424A;
+      --site-callout-border: #283640;
+      --site-accent: #6EB4D8;
+      --site-accent-hover: #92CBE8;
+      --site-accent-soft: rgba(110, 180, 216, 0.14);
+      --site-accent-border: rgba(110, 180, 216, 0.40);
+      --site-danger: #EA7E74;
+      --site-danger-bg: rgba(234, 126, 116, 0.13);
+      --site-danger-border: rgba(234, 126, 116, 0.28);
+      --site-success: #67BE9A;
+      --site-success-bg: rgba(103, 190, 154, 0.14);
+      --site-token-bg: rgba(110, 180, 216, 0.22);
+      --site-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --site-bg-page: #151618;
+    --site-bg-surface: #1C1E21;
+    --site-bg-subtle: #23262B;
+    --site-bg-callout: #1A2228;
+    --site-bg-hover: rgba(232, 230, 225, 0.05);
+    --site-ink-primary: #E8E6E1;
+    --site-ink-secondary: #AAA79F;
+    --site-ink-muted: #8A8780;
+    --site-border-subtle: #2A2D33;
+    --site-border-strong: #3D424A;
+    --site-callout-border: #283640;
+    --site-accent: #6EB4D8;
+    --site-accent-hover: #92CBE8;
+    --site-accent-soft: rgba(110, 180, 216, 0.14);
+    --site-accent-border: rgba(110, 180, 216, 0.40);
+    --site-danger: #EA7E74;
+    --site-danger-bg: rgba(234, 126, 116, 0.13);
+    --site-danger-border: rgba(234, 126, 116, 0.28);
+    --site-success: #67BE9A;
+    --site-success-bg: rgba(103, 190, 154, 0.14);
+    --site-token-bg: rgba(110, 180, 216, 0.22);
+    --site-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--fg); }
-  main { max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; }
-  h1 { font-size: 1.6em; line-height: 1.3; margin: 8px 0 4px; }
-  h2 { font-size: 1.2em; margin: 36px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
-  a { color: var(--accent); }
-  .muted { color: var(--muted); font-size: .92em; }
-  .context { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font-family: ui-monospace, Menlo, monospace; font-size: .95em; white-space: pre-wrap; }
-  .context .tok { background: #ddf4ff; border-radius: 3px; padding: 0 1px; margin-right: 1px; }
-  .context .tok.bad { background: #ffebe9; color: var(--bad); }
-  .cursor { animation: blink 1s steps(1) infinite; color: var(--accent); }
+
+  body {
+    margin: 0;
+    background: var(--site-bg-page);
+    color: var(--site-ink-primary);
+    font: 16px/1.8 var(--site-font-sans);
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--site-bg-page) 96%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--site-border-subtle);
+  }
+
+  .topbar-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--site-accent);
+    text-decoration: none;
+    padding: 4px 10px 4px 6px;
+    border-radius: var(--site-radius-sm);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .back-link:hover {
+    background: var(--site-accent-soft);
+    color: var(--site-accent-hover);
+  }
+
+  .theme-toggle {
+    font: 13px/1 var(--site-font-sans);
+    color: var(--site-ink-secondary);
+    background: var(--site-bg-surface);
+    border: 1px solid var(--site-border-subtle);
+    border-radius: 999px;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .theme-toggle:hover {
+    color: var(--site-ink-primary);
+    border-color: var(--site-border-strong);
+    background: var(--site-bg-subtle);
+  }
+
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 28px 24px 72px;
+  }
+
+  h1 {
+    font-family: var(--site-font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    margin: 0 0 14px;
+  }
+
+  h2 {
+    font-family: var(--site-font-display);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0 0 10px;
+  }
+
+  p {
+    margin: 0 0 14px;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  .muted {
+    color: var(--site-ink-secondary);
+    font-size: 14.5px;
+  }
+
+  .intro-box {
+    background: var(--site-bg-subtle);
+    border: 1px solid var(--site-border-subtle);
+    border-radius: var(--site-radius-md);
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    color: var(--site-ink-secondary);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+
+  .card {
+    background: var(--site-bg-surface);
+    border: 1px solid var(--site-border-subtle);
+    border-radius: var(--site-radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--site-shadow-sm);
+  }
+
+  .context {
+    background: var(--site-bg-subtle);
+    border: 1px solid var(--site-border-subtle);
+    border-radius: var(--site-radius-md);
+    padding: 15px 18px;
+    font-family: var(--site-font-mono);
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    margin-bottom: 18px;
+  }
+
+  .context .tok {
+    background: var(--site-token-bg);
+    color: var(--site-ink-primary);
+    border-radius: 4px;
+    padding: 1px 3px;
+    margin-right: 2px;
+  }
+
+  .context .tok.bad {
+    background: var(--site-danger-bg);
+    color: var(--site-danger);
+    font-weight: 600;
+  }
+
+  .cursor {
+    animation: blink 1s steps(1) infinite;
+    color: var(--site-accent);
+  }
+
   @keyframes blink { 50% { opacity: 0; } }
-  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
-  button { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button:disabled { opacity: .45; cursor: default; }
-  .temp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .temp input { width: 220px; }
-  .temp b { display: inline-block; min-width: 2.2em; }
-  .cands { list-style: none; padding: 0; margin: 8px 0; }
-  .cands li { display: grid; grid-template-columns: 9em 1fr 7.5em; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
-  .cands li:hover { background: var(--bg-soft); }
-  .cands li.done { display: block; cursor: default; }
-  .cands li.done:hover { background: none; }
-  .cands .label.bad { color: var(--bad); }
-  .bar { height: 14px; background: var(--bg-soft); border-radius: 7px; overflow: hidden; }
-  .bar span { display: block; height: 100%; background: var(--accent); transition: width .25s; }
-  .bad .bar span, li.bad .bar span { background: var(--bad); }
-  .pct { text-align: right; font-variant-numeric: tabular-nums; font-size: .92em; }
-  .pct small { color: var(--muted); }
-  .note { border-left: 4px solid var(--accent); background: var(--bg-soft); padding: 8px 12px; margin: 12px 0; }
-  .note.bad { border-color: var(--bad); }
-  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: .95em; }
-  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
-  th { background: var(--bg-soft); }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; width: 4em; }
-  .flag { color: var(--bad); white-space: nowrap; }
+
+  .temp-panel {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    background: var(--site-bg-subtle);
+    border: 1px solid var(--site-border-subtle);
+    border-radius: var(--site-radius-md);
+  }
+
+  .temp-panel label {
+    font-weight: 600;
+    font-size: 14.5px;
+  }
+
+  .temp-panel input[type="range"] {
+    width: 210px;
+    accent-color: var(--site-accent);
+    cursor: pointer;
+  }
+
+  .temp-value {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.8em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--site-accent-soft);
+    color: var(--site-accent);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-label {
+    margin: 0 0 10px;
+    font-size: 15px;
+  }
+
+  .section-label strong {
+    font-weight: 600;
+  }
+
+  .cands {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 18px;
+    border: 1px solid var(--site-border-subtle);
+    border-radius: var(--site-radius-md);
+    overflow: hidden;
+  }
+
+  .cands li {
+    display: grid;
+    grid-template-columns: 10.5em 1fr 8em;
+    gap: 12px;
+    align-items: center;
+    padding: 9px 14px;
+    cursor: pointer;
+    border-top: 1px solid var(--site-border-subtle);
+    transition: background-color 0.15s ease;
+  }
+
+  .cands li:first-child {
+    border-top: 0;
+  }
+
+  .cands li:hover {
+    background: var(--site-bg-hover);
+  }
+
+  .cands li.done {
+    display: block;
+    cursor: default;
+    padding: 12px 14px;
+  }
+
+  .cands li.done:hover {
+    background: none;
+  }
+
+  .cands .label {
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+
+  .cands .label.bad {
+    color: var(--site-danger);
+  }
+
+  .bar {
+    height: 12px;
+    background: var(--site-bg-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--site-accent);
+    border-radius: 999px;
+    transition: width 0.22s ease;
+  }
+
+  .bad .bar span,
+  li.bad .bar span {
+    background: var(--site-danger);
+  }
+
+  .pct {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .pct small {
+    color: var(--site-ink-muted);
+    font-weight: 400;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 0;
+  }
+
+  button.btn {
+    font: 500 14.5px/1.2 var(--site-font-sans);
+    min-height: 38px;
+    padding: 8px 16px;
+    border: 1px solid var(--site-border-strong);
+    border-radius: var(--site-radius-sm);
+    background: var(--site-bg-surface);
+    color: var(--site-ink-primary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  button.btn:hover:not(:disabled) {
+    background: var(--site-bg-subtle);
+    border-color: var(--site-ink-muted);
+  }
+
+  button.btn.primary {
+    background: var(--site-accent);
+    border-color: var(--site-accent);
+    color: #FFFFFF;
+  }
+
+  :root[data-theme="dark"] button.btn.primary {
+    color: #10161B;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) button.btn.primary {
+      color: #10161B;
+    }
+  }
+
+  button.btn.primary:hover:not(:disabled) {
+    background: var(--site-accent-hover);
+    border-color: var(--site-accent-hover);
+  }
+
+  button.btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .note {
+    margin-top: 18px;
+    padding: 15px 18px;
+    border-radius: var(--site-radius-md);
+    border: 1px solid var(--site-callout-border);
+    background: var(--site-bg-callout);
+    color: var(--site-ink-primary);
+    font-size: 14.5px;
+    line-height: 1.75;
+  }
+
+  .note.bad {
+    border-color: var(--site-danger-border);
+    background: var(--site-danger-bg);
+  }
+
+  .batch-summary {
+    margin: 16px 0 12px;
+    font-size: 15px;
+  }
+
+  .batch-summary b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--site-border-subtle);
+    border-radius: var(--site-radius-md);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border-top: 1px solid var(--site-border-subtle);
+  }
+
+  tr:first-child th {
+    border-top: 0;
+  }
+
+  th {
+    background: var(--site-bg-subtle);
+    color: var(--site-ink-secondary);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  tbody tr:hover {
+    background: var(--site-bg-hover);
+  }
+
+  td.num, th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    width: 5em;
+  }
+
+  .flag {
+    color: var(--site-danger);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .questions {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+
+  .questions li {
+    margin-bottom: 8px;
+  }
+
+  .questions li::marker {
+    color: var(--site-ink-muted);
+  }
+
+  button:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .topbar-inner { padding: 10px 16px; }
+    main { padding: 20px 16px 56px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 18.5px; }
+    .card { padding: 16px; }
+    .cands li {
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      gap: 6px 10px;
+    }
+    .cands .label { grid-column: 1; grid-row: 1; }
+    .cands .pct { grid-column: 2; grid-row: 1; }
+    .cands .bar { grid-column: 1 / -1; grid-row: 2; }
+    .temp-panel input[type="range"] { width: 100%; }
+    button.btn { min-height: 42px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor { animation: none; }
+    * { transition-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="back-link" href="0-1-模型是怎么工作的.html">← 返回阶段 0 第 1 课</a>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换浅色或深色模式">深色模式</button>
+  </div>
+</header>
+
 <main>
-  <p class="muted"><a href="0-1-模型是怎么工作的.html">← 返回阶段 0 第 1 课</a></p>
   <h1>演示：模型怎么一个 token 一个 token 地写回答</h1>
-  <p class="muted">对应第 0-1 课的第三节"预测下一个 token"和第五节"随机性"。为了看得清楚，这里每一步只列出几个候选，概率也是编的；真实模型每一步要给大约十万个候选 token 算概率。</p>
+  <div class="intro-box">
+    对应第 0-1 课的第三节"预测下一个 token"和第五节"随机性"。为了看得清楚，这里每一步只列出几个候选，概率也是编的；真实模型每一步要给大约十万个候选 token 算概率。
+  </div>
 
-  <h2>一、一步一步生成</h2>
-  <p>下面是模型这一次调用看到的全部内容，它要接着"助手："往后写。</p>
-  <div class="context" id="context"></div>
+  <section class="card">
+    <h2>一、一步一步生成</h2>
+    <p class="muted">下面是模型这一次调用看到的全部内容，它要接着"助手："往后写。</p>
+    <div class="context" id="context"></div>
 
-  <div class="controls">
-    <div class="temp">
+    <div class="temp-panel">
       <label for="temp">温度</label>
       <input id="temp" type="range" min="0.1" max="2" step="0.1" value="1">
-      <b id="tempValue">1.0</b>
+      <span class="temp-value" id="tempValue">1.0</span>
       <span class="muted" id="tempHint"></span>
     </div>
-  </div>
 
-  <p><b>下一个 token 的候选</b> <span class="muted">（条形图是按当前温度调整后的概率，括号里是原始概率。也可以直接点某个候选，手动选它。）</span></p>
-  <ul class="cands" id="cands"></ul>
+    <p class="section-label"><strong>下一个 token 的候选</strong> <span class="muted">（条形图是按当前温度调整后的概率，括号里是原始概率。也可以直接点某个候选，手动选它。）</span></p>
+    <ul class="cands" id="cands"></ul>
 
-  <div class="controls">
-    <button class="primary" id="step">生成下一个 token</button>
-    <button id="finish">一直生成到结束</button>
-    <button id="reset">重来</button>
-  </div>
-  <div id="message"></div>
+    <div class="controls">
+      <button class="btn primary" id="step" type="button">生成下一个 token</button>
+      <button class="btn" id="finish" type="button">一直生成到结束</button>
+      <button class="btn" id="reset" type="button">重来</button>
+    </div>
+    <div id="message"></div>
+  </section>
 
-  <h2>二、同一个问题跑 20 次</h2>
-  <p>按当前温度，从头生成 20 次完整回答，看结果有多少种、有几次和工具结果矛盾。</p>
-  <div class="controls"><button class="primary" id="batch">按当前温度跑 20 次</button></div>
-  <div id="batchResult"></div>
+  <section class="card">
+    <h2>二、同一个问题跑 20 次</h2>
+    <p class="muted">按当前温度，从头生成 20 次完整回答，看结果有多少种、有几次和工具结果矛盾。</p>
+    <div class="controls">
+      <button class="btn primary" id="batch" type="button">按当前温度跑 20 次</button>
+    </div>
+    <div id="batchResult"></div>
+  </section>
 
-  <h2>三、看完想一想</h2>
-  <ul>
-    <li>温度调到 0.1 跑 20 次，有几种回答？调到 1.5 呢？这就是为什么测试时同一个输入要多跑几次。</li>
-    <li>回答一旦以"不用"或"天气晴朗"开头，后面还能改回"建议带伞"吗？为什么？（提示：第三节"写出去的字收不回来"。）</li>
-    <li>如果这是客服产品里的回答，温度该设高还是低？如果是给新产品起名字呢？</li>
-  </ul>
+  <section class="card">
+    <h2>三、看完想一想</h2>
+    <ul class="questions">
+      <li>温度调到 0.1 跑 20 次，有几种回答？调到 1.5 呢？这就是为什么测试时同一个输入要多跑几次。</li>
+      <li>回答一旦以"不用"或"天气晴朗"开头，后面还能改回"建议带伞"吗？为什么？（提示：第三节"写出去的字收不回来"。）</li>
+      <li>如果这是客服产品里的回答，温度该设高还是低？如果是给新产品起名字呢？</li>
+    </ul>
+  </section>
 </main>
 
 <script>
+// 同步主站或系统的浅/深色偏好，同时支持在演示页内独立切换
+(function initTheme() {
+  const root = document.documentElement;
+  const btn = document.getElementById("themeToggle");
+  const mediaDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+
+  function readMainSiteScheme() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.endsWith(".__palette")) {
+          const val = JSON.parse(localStorage.getItem(key));
+          if (val && val.color && val.color.scheme === "slate") return "dark";
+          if (val && val.color && val.color.scheme === "default") return "light";
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function effectiveTheme() {
+    const explicit = root.getAttribute("data-theme");
+    if (explicit === "dark" || explicit === "light") return explicit;
+    return mediaDark && mediaDark.matches ? "dark" : "light";
+  }
+
+  function updateLabel() {
+    btn.textContent = effectiveTheme() === "dark" ? "切换到浅色" : "切换到深色";
+  }
+
+  const saved = readMainSiteScheme();
+  if (saved) root.setAttribute("data-theme", saved);
+  updateLabel();
+
+  btn.addEventListener("click", () => {
+    const next = effectiveTheme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    updateLabel();
+  });
+
+  if (mediaDark && mediaDark.addEventListener) {
+    mediaDark.addEventListener("change", updateLabel);
+  }
+})();
+
 // 每个状态列出下一个 token 的候选。next 为 null 表示这个 token 之后模型输出结束标记。
 // issue 标出和工具结果矛盾或答非所问的 token，用来在结果里提示。
 const STATES = {
@@ -256,10 +812,14 @@ function runBatch() {
   const box = $("batchResult");
   box.innerHTML = "";
   const summary = document.createElement("p");
+  summary.className = "batch-summary";
   summary.innerHTML = `温度 <b>${temp.toFixed(1)}</b>：20 次里出现了 <b>${rows.length}</b> 种不同的回答，其中 <b>${bad}</b> 次有问题。`;
   box.appendChild(summary);
+  const wrap = document.createElement("div");
+  wrap.className = "table-wrap";
   const table = document.createElement("table");
-  table.innerHTML = "<tr><th>回答</th><th>次数</th></tr>";
+  table.innerHTML = '<thead><tr><th>回答</th><th class="num">次数</th></tr></thead><tbody></tbody>';
+  const tbody = table.querySelector("tbody");
   for (const [text, entry] of rows) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
@@ -274,9 +834,10 @@ function runBatch() {
     num.className = "num";
     num.textContent = entry.n;
     tr.append(td, num);
-    table.appendChild(tr);
+    tbody.appendChild(tr);
   }
-  box.appendChild(table);
+  wrap.appendChild(table);
+  box.appendChild(wrap);
 }
 
 function updateTempLabel() {
