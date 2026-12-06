@@ -223,15 +223,29 @@ body {
 
 .vp-brand-logo {
   display: inline-flex;
-  width: 24px;
-  height: 24px;
-  color: var(--brand-mark-bg);
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
 }
 
+.vp-brand-logo img,
 .vp-brand-logo svg {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   display: block;
+  object-fit: contain;
+}
+
+.md-nav__button.md-logo img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+[data-md-color-scheme="slate"] .vp-brand-logo img,
+[data-md-color-scheme="slate"] .md-nav__button.md-logo img {
+  filter: brightness(1.22);
 }
 
 .vp-brand-name {

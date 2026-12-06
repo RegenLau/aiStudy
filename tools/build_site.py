@@ -369,6 +369,7 @@ def prepare():
     theme = {
         "language": "zh",
         "custom_dir": "overrides",
+        "favicon": "assets/favicon.png",
         "font": False,
         "features": [
             "navigation.indexes",
