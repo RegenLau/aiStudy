@@ -1083,20 +1083,41 @@ summary:focus:not(:focus-visible) {
 }
 
 /* --------------------------------------------------------------------------
- * 10. Footer
+ * 10. Footer（顶部细线 + 左品牌简介 + 右三列均衡导航）
  * -------------------------------------------------------------------------- */
 
 .site-footer {
-  padding-top: 80px;
+  margin-top: 32px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 64px;
   padding-bottom: 40px;
   background-color: var(--bg);
 }
 
+.footer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.95fr);
+  gap: 56px;
+  align-items: start;
+  margin-bottom: 52px;
+}
+
+.footer-brand {
+  max-width: 340px;
+}
+
+.footer-summary {
+  margin: 16px 0 0;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
 .footer-columns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 220px));
-  gap: 36px 48px;
-  margin-bottom: 56px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
 }
 
 .footer-col h3 {
@@ -1117,35 +1138,13 @@ summary:focus:not(:focus-visible) {
 
 .footer-col a {
   font-size: 14.5px;
+  line-height: 1.5;
   color: var(--ink-2);
   transition: color 0.15s ease;
 }
 
 .footer-col a:hover {
   color: var(--accent);
-}
-
-.footer-brand-bar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  margin-bottom: 28px;
-}
-
-.footer-wordmark {
-  font-size: clamp(44px, 7.6vw, 108px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-  user-select: none;
-}
-
-.footer-tagline {
-  font-size: 14.5px;
-  color: var(--ink-muted);
 }
 
 .footer-bottom {
@@ -1155,7 +1154,7 @@ summary:focus:not(:focus-visible) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 24px;
 }
 
 .footer-copy {
@@ -1164,19 +1163,26 @@ summary:focus:not(:focus-visible) {
   color: var(--ink-muted);
 }
 
-.footer-social {
+.footer-meta-right {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
 }
 
-.footer-social a {
+.footer-note {
   font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
+.footer-top-link {
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--ink-2);
   transition: color 0.15s ease;
 }
 
-.footer-social a:hover {
+.footer-top-link:hover {
   color: var(--accent);
 }
 
@@ -1211,9 +1217,10 @@ summary:focus:not(:focus-visible) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .process-head {
+  .process-head,
+  .footer-main {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 36px;
   }
 }
 
@@ -1297,8 +1304,8 @@ summary:focus:not(:focus-visible) {
     gap: 28px 24px;
   }
 
-  .footer-wordmark {
-    font-size: clamp(40px, 13vw, 56px);
+  .site-footer {
+    padding-top: 48px;
   }
 }
 
