@@ -1,0 +1,10 @@
+.DS_Store
+
+# 阅读网站的生成结果，由 tools/build_site.py 从 Markdown 生成
+.site-build/
+
+# Obsidian 的窗口布局，每台电脑不同
+.obsidian/workspace*.json
+
+# 客户端的原始会话导出：格式依赖客户端，可能包含账号和环境信息，只提交转换后的 Markdown
+sessions/*/

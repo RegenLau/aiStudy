@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演示：模型怎么一个 token 一个 token 地写回答</title>
+<style>
+  :root { --fg: #1f2328; --muted: #656d76; --line: #d0d7de; --accent: #0969da; --bad: #cf222e; --bg-soft: #f6f8fa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--fg); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; }
+  h1 { font-size: 1.6em; line-height: 1.3; margin: 8px 0 4px; }
+  h2 { font-size: 1.2em; margin: 36px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); font-size: .92em; }
+  .context { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font-family: ui-monospace, Menlo, monospace; font-size: .95em; white-space: pre-wrap; }
+  .context .tok { background: #ddf4ff; border-radius: 3px; padding: 0 1px; margin-right: 1px; }
+  .context .tok.bad { background: #ffebe9; color: var(--bad); }
+  .cursor { animation: blink 1s steps(1) infinite; color: var(--accent); }
+  @keyframes blink { 50% { opacity: 0; } }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+  button { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .temp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .temp input { width: 220px; }
+  .temp b { display: inline-block; min-width: 2.2em; }
+  .cands { list-style: none; padding: 0; margin: 8px 0; }
+  .cands li { display: grid; grid-template-columns: 9em 1fr 7.5em; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+  .cands li:hover { background: var(--bg-soft); }
+  .cands li.done { display: block; cursor: default; }
+  .cands li.done:hover { background: none; }
+  .cands .label.bad { color: var(--bad); }
+  .bar { height: 14px; background: var(--bg-soft); border-radius: 7px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+  .bad .bar span, li.bad .bar span { background: var(--bad); }
+  .pct { text-align: right; font-variant-numeric: tabular-nums; font-size: .92em; }
+  .pct small { color: var(--muted); }
+  .note { border-left: 4px solid var(--accent); background: var(--bg-soft); padding: 8px 12px; margin: 12px 0; }
+  .note.bad { border-color: var(--bad); }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: .95em; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+  th { background: var(--bg-soft); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; width: 4em; }
+  .flag { color: var(--bad); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted"><a href="0-1-模型是怎么工作的.html">← 返回阶段 0 第 1 课</a></p>
+  <h1>演示：模型怎么一个 token 一个 token 地写回答</h1>
+  <p class="muted">对应第 0-1 课的第三节"预测下一个 token"和第五节"随机性"。为了看得清楚，这里每一步只列出几个候选，概率也是编的；真实模型每一步要给大约十万个候选 token 算概率。</p>
+
+  <h2>一、一步一步生成</h2>
+  <p>下面是模型这一次调用看到的全部内容，它要接着"助手："往后写。</p>
+  <div class="context" id="context"></div>
+
+  <div class="controls">
+    <div class="temp">
+      <label for="temp">温度</label>
+      <input id="temp" type="range" min="0.1" max="2" step="0.1" value="1">
+      <b id="tempValue">1.0</b>
+      <span class="muted" id="tempHint"></span>
+    </div>
+  </div>
+
+  <p><b>下一个 token 的候选</b> <span class="muted">（条形图是按当前温度调整后的概率，括号里是原始概率。也可以直接点某个候选，手动选它。）</span></p>
+  <ul class="cands" id="cands"></ul>
+
+  <div class="controls">
+    <button class="primary" id="step">生成下一个 token</button>
+    <button id="finish">一直生成到结束</button>
+    <button id="reset">重来</button>
+  </div>
+  <div id="message"></div>
+
+  <h2>二、同一个问题跑 20 次</h2>
+  <p>按当前温度，从头生成 20 次完整回答，看结果有多少种、有几次和工具结果矛盾。</p>
+  <div class="controls"><button class="primary" id="batch">按当前温度跑 20 次</button></div>
+  <div id="batchResult"></div>
+
+  <h2>三、看完想一想</h2>
+  <ul>
+    <li>温度调到 0.1 跑 20 次，有几种回答？调到 1.5 呢？这就是为什么测试时同一个输入要多跑几次。</li>
+    <li>回答一旦以"不用"或"天气晴朗"开头，后面还能改回"建议带伞"吗？为什么？（提示：第三节"写出去的字收不回来"。）</li>
+    <li>如果这是客服产品里的回答，温度该设高还是低？如果是给新产品起名字呢？</li>
+  </ul>
+</main>
+
+<script>
+// 每个状态列出下一个 token 的候选。next 为 null 表示这个 token 之后模型输出结束标记。
+// issue 标出和工具结果矛盾或答非所问的 token，用来在结果里提示。
+const STATES = {
+  start: [
+    { t: "今天下午", p: 0.50, next: "afternoon" },
+    { t: "建议", p: 0.22, next: "suggest" },
+    { t: "北京", p: 0.15, next: "beijing" },
+    { t: "不用", p: 0.08, next: "noNeed", issue: "和工具结果矛盾" },
+    { t: "好的", p: 0.05, next: "ok" },
+  ],
+  ok: [{ t: "，", p: 1, next: "afterOk" }],
+  afterOk: [
+    { t: "今天下午", p: 0.8, next: "afternoon" },
+    { t: "建议", p: 0.2, next: "suggest" },
+  ],
+  beijing: [
+    { t: "今天下午", p: 0.85, next: "afternoon" },
+    { t: "明天", p: 0.15, next: "tomorrow", issue: "答非所问" },
+  ],
+  tomorrow: [{ t: "的天气还不确定", p: 1, next: "period" }],
+  afternoon: [
+    { t: "有小雨", p: 0.62, next: "rain" },
+    { t: "可能下雨", p: 0.30, next: "rain" },
+    { t: "天气晴朗", p: 0.08, next: "sunny", issue: "和工具结果矛盾" },
+  ],
+  rain: [
+    { t: "，建议", p: 0.70, next: "suggest" },
+    { t: "，降雨概率 70%，建议", p: 0.30, next: "suggest" },
+  ],
+  suggest: [
+    { t: "带伞", p: 0.80, next: "ending" },
+    { t: "带一把伞", p: 0.15, next: "ending" },
+    { t: "不带伞", p: 0.05, next: "ending", issue: "和工具结果矛盾" },
+  ],
+  ending: [
+    { t: "。", p: 0.75, next: null },
+    { t: "，以防万一。", p: 0.25, next: null },
+  ],
+  sunny: [
+    { t: "，不用带伞", p: 0.9, next: "period" },
+    { t: "，适合出门", p: 0.1, next: "period" },
+  ],
+  noNeed: [
+    { t: "带伞", p: 0.7, next: "noNeedEnd" },
+    { t: "担心", p: 0.3, next: "noNeedEnd" },
+  ],
+  noNeedEnd: [
+    { t: "，今天天气不错。", p: 0.6, next: null },
+    { t: "。", p: 0.4, next: null },
+  ],
+  period: [{ t: "。", p: 1, next: null }],
+};
+const PROMPT = "用户：北京今天要带伞吗？\n工具结果：多云转小雨，降雨概率 70%，降雨时段 14:00-18:00\n助手：";
+
+const $ = (id) => document.getElementById(id);
+let state, tokens;
+
+function adjusted(cands, temp) {
+  const w = cands.map((c) => Math.pow(c.p, 1 / temp));
+  const sum = w.reduce((a, b) => a + b, 0);
+  return w.map((x) => x / sum);
+}
+
+function sample(cands, temp) {
+  const probs = adjusted(cands, temp);
+  let r = Math.random();
+  for (let i = 0; i < cands.length; i++) {
+    r -= probs[i];
+    if (r <= 0) return cands[i];
+  }
+  return cands[cands.length - 1];
+}
+
+function temperature() { return parseFloat($("temp").value); }
+
+function renderContext() {
+  const box = $("context");
+  box.textContent = PROMPT;
+  for (const tok of tokens) {
+    const span = document.createElement("span");
+    span.className = "tok" + (tok.issue ? " bad" : "");
+    span.textContent = tok.t;
+    box.appendChild(span);
+  }
+  if (state) {
+    const cursor = document.createElement("span");
+    cursor.className = "cursor";
+    cursor.textContent = "▍";
+    box.appendChild(cursor);
+  }
+}
+
+function renderCandidates() {
+  const list = $("cands");
+  list.innerHTML = "";
+  if (!state) {
+    list.innerHTML = '<li class="done"><span class="muted">模型输出了结束标记，这次回答写完了。</span></li>';
+    return;
+  }
+  const cands = STATES[state];
+  const probs = adjusted(cands, temperature());
+  cands.forEach((c, i) => {
+    const li = document.createElement("li");
+    if (c.issue) li.classList.add("bad");
+    li.innerHTML = `<span class="label${c.issue ? " bad" : ""}"></span>
+      <span class="bar"><span style="width:${(probs[i] * 100).toFixed(1)}%"></span></span>
+      <span class="pct">${(probs[i] * 100).toFixed(1)}% <small>(${Math.round(c.p * 100)}%)</small></span>`;
+    li.querySelector(".label").textContent = "「" + c.t + "」";
+    li.onclick = () => choose(c);
+    list.appendChild(li);
+  });
+}
+
+function renderMessage() {
+  const msg = $("message");
+  msg.innerHTML = "";
+  if (state) return;
+  const issues = tokens.filter((t) => t.issue);
+  const div = document.createElement("div");
+  div.className = "note" + (issues.length ? " bad" : "");
+  div.textContent = issues.length
+    ? `这次回答有问题（${issues[0].issue}）：在「${issues[0].t}」这一步选中了概率较低的 token。写出去的字收不回来，后面只能顺着它往下写。`
+    : "这次回答和工具结果一致。换个温度多试几次，看看结果会不会变。";
+  msg.appendChild(div);
+}
+
+function render() {
+  renderContext();
+  renderCandidates();
+  renderMessage();
+  $("step").disabled = $("finish").disabled = !state;
+}
+
+function choose(cand) {
+  if (!state) return;
+  tokens.push(cand);
+  state = cand.next;
+  render();
+}
+
+function reset() { state = "start"; tokens = []; render(); }
+
+function generateOnce(temp) {
+  let s = "start", text = "", issue = null;
+  while (s) {
+    const c = sample(STATES[s], temp);
+    text += c.t;
+    issue = issue || c.issue || null;
+    s = c.next;
+  }
+  return { text, issue };
+}
+
+function runBatch() {
+  const temp = temperature();
+  const counts = new Map();
+  let bad = 0;
+  for (let i = 0; i < 20; i++) {
+    const r = generateOnce(temp);
+    if (r.issue) bad++;
+    const entry = counts.get(r.text) || { n: 0, issue: r.issue };
+    entry.n++;
+    counts.set(r.text, entry);
+  }
+  const rows = [...counts.entries()].sort((a, b) => b[1].n - a[1].n);
+  const box = $("batchResult");
+  box.innerHTML = "";
+  const summary = document.createElement("p");
+  summary.innerHTML = `温度 <b>${temp.toFixed(1)}</b>：20 次里出现了 <b>${rows.length}</b> 种不同的回答，其中 <b>${bad}</b> 次有问题。`;
+  box.appendChild(summary);
+  const table = document.createElement("table");
+  table.innerHTML = "<tr><th>回答</th><th>次数</th></tr>";
+  for (const [text, entry] of rows) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.textContent = text;
+    if (entry.issue) {
+      const flag = document.createElement("span");
+      flag.className = "flag";
+      flag.textContent = "（" + entry.issue + "）";
+      td.appendChild(flag);
+    }
+    const num = document.createElement("td");
+    num.className = "num";
+    num.textContent = entry.n;
+    tr.append(td, num);
+    table.appendChild(tr);
+  }
+  box.appendChild(table);
+}
+
+function updateTempLabel() {
+  const t = temperature();
+  $("tempValue").textContent = t.toFixed(1);
+  $("tempHint").textContent = t <= 0.4 ? "低：几乎总是选概率最高的"
+    : t <= 1.2 ? "中：大体按原始概率选"
+    : "高：更常选到概率低的候选";
+}
+
+$("temp").oninput = () => { updateTempLabel(); renderCandidates(); };
+$("step").onclick = () => choose(sample(STATES[state], temperature()));
+$("finish").onclick = () => { while (state) choose(sample(STATES[state], temperature())); };
+$("reset").onclick = reset;
+$("batch").onclick = runBatch;
+updateTempLabel();
+reset();
+</script>
+</body>
+</html>
