@@ -6,7 +6,7 @@
         {% set icon = config.theme.icon.menu or "lucide/menu" %}
         {% include ".icons/" ~ icon ~ ".svg" %}
       </label>
-      <a href="{{ 'index.html' | url }}" title="{{ config.site_name | e }}" class="vp-brand-link" data-md-component="logo">
+      <a href="{{ 'index.html' | url }}" title="{{ config.site_name | e }}" class="vp-brand-link" data-md-component="logo" target="_self">
         <span class="vp-brand-logo">{% include "partials/logo.html" %}</span>
         <span class="vp-brand-name">{{ config.site_name }}</span>
       </a>
@@ -29,11 +29,11 @@
       <div class="vp-header__right">
         {% set cur_url = (page.url if page and page.url else '') %}
         <div class="vp-top-nav" aria-label="主导航">
-          <a class="vp-top-nav__link" href="{{ 'index.html' | url }}">首页</a>
-          <a class="vp-top-nav__link{% if '学习路线' in cur_url or '%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF' in cur_url %} is-active{% endif %}" href="{{ '学习路线.html' | url }}">学习路线</a>
-          <a class="vp-top-nav__link{% if '进度' in cur_url or '%E8%BF%9B%E5%BA%A6' in cur_url %} is-active{% endif %}" href="{{ '进度.html' | url }}">学习进度</a>
-          <a class="vp-top-nav__link{% if '课程/' in cur_url or '%E8%AF%BE%E7%A8%8B/' in cur_url %} is-active{% endif %}" href="{{ '课程/index.html' | url }}">课程</a>
-          <a class="vp-top-nav__link{% if '问答/' in cur_url or '%E9%97%AE%E7%AD%94/' in cur_url %} is-active{% endif %}" href="{{ '问答/index.html' | url }}">问答</a>
+          <a class="vp-top-nav__link" data-nav-key="home" href="{{ 'index.html' | url }}" target="_self">首页</a>
+          <a class="vp-top-nav__link{% if '学习路线' in cur_url or '%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF' in cur_url %} is-active{% endif %}" data-nav-key="roadmap" href="{{ '学习路线.html' | url }}">学习路线</a>
+          <a class="vp-top-nav__link{% if '进度' in cur_url or '%E8%BF%9B%E5%BA%A6' in cur_url %} is-active{% endif %}" data-nav-key="progress" href="{{ '进度.html' | url }}">学习进度</a>
+          <a class="vp-top-nav__link{% if '课程/' in cur_url or '%E8%AF%BE%E7%A8%8B/' in cur_url %} is-active{% endif %}" data-nav-key="courses" href="{{ '课程/index.html' | url }}">课程</a>
+          <a class="vp-top-nav__link{% if '问答/' in cur_url or '%E9%97%AE%E7%AD%94/' in cur_url %} is-active{% endif %}" data-nav-key="qa" href="{{ '问答/index.html' | url }}">问答</a>
         </div>
 
         <span class="vp-header__divider" aria-hidden="true"></span>

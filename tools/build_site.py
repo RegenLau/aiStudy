@@ -59,6 +59,7 @@ MARKDOWN_EXTENSIONS = {
 }
 
 SITE_CSS = ROOT / "tools" / "site.css"
+SITE_JS = ROOT / "tools" / "site.js"
 HOME_CSS = ROOT / "tools" / "home.css"
 ASSETS_DIR = ROOT / "tools" / "assets"
 OVERRIDES_DIR = ROOT / "tools" / "overrides"
@@ -125,12 +126,54 @@ def normalize_markdown(md_file):
             while end < len(lines) and lines[end].startswith(">"):
                 end += 1
             for k in range(i, end):
-                lines[k] = re.sub(r"\b(\d{4}-\d{2}-\d{2})\b", r'<span class="meta-date">\1</span>', lines[k])
+                lines[k] = re.sub(
+                    r"(?:(?:学习|最后更新|更新)?日期：)?\b(\d{4}-\d{2}-\d{2})\b",
+                    r'<span class="meta-date">\g<0></span>',
+                    lines[k],
+                )
             for k in range(i, end - 1):
                 cur_body = lines[k][1:].strip()
                 nxt_body = lines[k + 1][1:].strip()
                 if cur_body and nxt_body and not lines[k].endswith("  "):
                     lines[k] = lines[k] + "  "
+
+    # 2.5 网站右侧已有「页面导航」，构建副本中移除纯页内锚点构成的手工「## 目录」段，避免双目录重复
+    anchor_bullet_re = re.compile(r"^\s*[-*+]\s+\[[^\]]+\]\(#[^)]+\)\s*$")
+    cleaned = []
+    idx = 0
+    while idx < len(lines):
+        if lines[idx].strip() == "## 目录":
+            j = idx + 1
+            anchor_count = 0
+            only_anchors = True
+            while j < len(lines):
+                s = lines[j].strip()
+                if not s:
+                    j += 1
+                    continue
+                if s in ("---", "***", "___"):
+                    j += 1
+                    break
+                if s.startswith("## "):
+                    break
+                if anchor_bullet_re.match(lines[j]):
+                    anchor_count += 1
+                    j += 1
+                    continue
+                only_anchors = False
+                break
+            if only_anchors and anchor_count >= 2:
+                while cleaned and not cleaned[-1].strip():
+                    cleaned.pop()
+                if cleaned and cleaned[-1].strip() in ("---", "***", "___"):
+                    cleaned.pop()
+                    while cleaned and not cleaned[-1].strip():
+                        cleaned.pop()
+                idx = j
+                continue
+        cleaned.append(lines[idx])
+        idx += 1
+    lines = cleaned
 
     # 3. 为无前置空行的紧凑列表补空行，防止 Python-Markdown 把列表项合并进上一段
     out = []
@@ -216,18 +259,18 @@ def prepare_courses(courses_dir):
         label = f"阶段 {num}：{module}"
         if num in existing:
             folder = existing[num]
-            ensure_index(folder)
             lessons = [
                 c for c in sorted(folder.iterdir(), key=natural_key)
-                if c.suffix == ".md" and c.name != "index.md"
+                if c.suffix == ".md" and c.name not in ("index.md", "README.md")
             ]
-            demos = [c for c in folder.iterdir() if c.suffix == ".html"]
+            demos = [c for c in sorted(folder.iterdir(), key=natural_key) if c.suffix == ".html"]
             if lessons and all(c.name.startswith("旧版-") for c in lessons):
                 status = f"旧版草稿 {len(lessons)} 课"
             elif demos:
                 status = f"已有 {len(lessons)} 课、{len(demos)} 演示"
             else:
                 status = f"已有 {len(lessons)} 课"
+            write_stage_index(folder, stage, label, status, lessons, demos)
         else:
             slug = re.sub(r"\s+", "", module)
             folder = courses_dir / f"阶段{num}-{slug}"
@@ -280,6 +323,45 @@ def prepare_courses(courses_dir):
     return [(courses_dir / "index.md").relative_to(DOCS).as_posix(), *stage_entries]
 
 
+def write_stage_index(folder, stage, label, status, lessons, demos):
+    """为已有课程的阶段生成与待学习阶段一致的结构化概览页（若目录内自带 README.md 则优先沿用）。"""
+    index = folder / "index.md"
+    readme = folder / "README.md"
+    if readme.exists():
+        readme.rename(index)
+        return
+    if index.exists():
+        return
+
+    item_rows = []
+    for c in lessons:
+        kind = "旧版草稿" if c.name.startswith("旧版-") else "正式课程"
+        item_rows.append(f"| [{page_title(c)}]({c.name}) | {kind} |")
+    for d in demos:
+        item_rows.append(f"| [{html_title(d)}]({d.name}) | 互动演示 |")
+
+    lines = [
+        f"# {label}",
+        "",
+        f"> 状态：{status} ｜ 完整路线见 [学习路线](../../学习路线.md) ｜ 当前进展见 [学习进度](../../进度.md)",
+        "",
+        "## 本阶段目标",
+        "",
+        "| 维度 | 内容 |",
+        "|---|---|",
+        f"| **核心问题** | {stage['question']} |",
+        f"| **PM 产出** | {stage['output']} |",
+        "",
+        "## 本阶段课程与演示",
+        "",
+        "| 内容 | 类型 |",
+        "|---|---|",
+        *item_rows,
+        "",
+    ]
+    index.write_text("\n".join(lines), encoding="utf-8")
+
+
 def ensure_index(folder):
     """每个文件夹都需要 index.md 作为分组首页。有 README.md 就用它，没有就自动生成目录页。"""
     index = folder / "index.md"
@@ -287,6 +369,25 @@ def ensure_index(folder):
     if readme.exists():
         readme.rename(index)
     if not index.exists():
+        if folder.name == "问答":
+            rows = []
+            for child in sorted(folder.iterdir(), key=natural_key):
+                if child.suffix == ".md" and child.name != "index.md":
+                    rows.append(f"| [{page_title(child)}]({child.name}) | 专题问答 |")
+            lines = [
+                "# 问答",
+                "",
+                "> 记录学习过程中延伸追问的专题解答与路线评估，系统课程见 [课程目录](../课程/index.md)。",
+                "",
+                "## 专题问答列表",
+                "",
+                "| 主题 | 类型 |",
+                "|---|---|",
+                *rows,
+                "",
+            ]
+            index.write_text("\n".join(lines), encoding="utf-8")
+            return
         lines = [f"# {section_title(folder)}", ""]
         for child in sorted(folder.iterdir(), key=natural_key):
             if child.is_dir():
@@ -335,6 +436,8 @@ def prepare():
     assets_dir.mkdir(parents=True, exist_ok=True)
     if SITE_CSS.exists():
         shutil.copy(SITE_CSS, assets_dir / "site.css")
+    if SITE_JS.exists():
+        shutil.copy(SITE_JS, assets_dir / "site.js")
     if HOME_CSS.exists():
         shutil.copy(HOME_CSS, assets_dir / "home.css")
     if ASSETS_DIR.exists():
@@ -364,6 +467,7 @@ def prepare():
         # 演示页是和课程放在一起的 HTML 文件，用 .html 形式的地址，课程里的相对链接才不会错位
         "use_directory_urls": False,
         "extra_css": ["assets/site.css"],
+        "extra_javascript": ["assets/site.js"],
         "nav": nav,
     }
     theme = {
@@ -372,6 +476,8 @@ def prepare():
         "favicon": "assets/favicon.png",
         "font": False,
         "features": [
+            "navigation.instant",
+            "navigation.instant.prefetch",
             "navigation.indexes",
             "navigation.sections",
             "navigation.expand",

@@ -253,23 +253,24 @@ summary:focus:not(:focus-visible) {
 
 .brand {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-end;
+  gap: 9px;
   justify-self: start;
 }
 
 .brand-mark {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
+  transform: translateY(2px);
 }
 
 .brand-mark img,
 .brand-mark svg {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   display: block;
   object-fit: contain;
 }
@@ -277,6 +278,7 @@ summary:focus:not(:focus-visible) {
 .brand-name {
   font-size: 16px;
   font-weight: 600;
+  line-height: 1;
   letter-spacing: -0.01em;
   color: var(--ink);
   white-space: nowrap;
