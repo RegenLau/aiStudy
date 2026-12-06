@@ -35,7 +35,10 @@ python3 tools/build_site.py --serve
 | `AGENTS.md` | 写给 AI 的说明：学习者情况、讲课方式、每课讲完后要做什么 |
 | `CLAUDE.md` | 让 Claude Code 也读取 `AGENTS.md` |
 | `tools/build_site.py` | 从 Markdown 生成阅读网站 |
-| `tools/site.css` | 阅读网站的自定义排版与深浅色样式 |
+| `tools/site.css` | 教程页样式表（参考 VitePress 排版与深浅色主题） |
+| `tools/home.css` | 首页落地页样式表 |
+| `tools/overrides/` | Zensical 模板覆写（10 段式首页与 VitePress 风格页眉/页脚） |
+| `tools/assets/` | 首页使用的本地静态插画素材 |
 | `tools/设计规范.md` | 阅读网站与互动演示页的视觉和排版规范（改动页面或样式时同步更新） |
 | `.github/workflows/site.yml` | 推送到 main 后自动生成并发布网站 |
 | `sessions/` | 会话转换脚本，从别的客户端迁移旧会话时用。早期会话的内容已经整理进课程和问答 |

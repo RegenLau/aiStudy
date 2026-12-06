@@ -5,90 +5,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>演示：模型怎么一个 token 一个 token 地写回答</title>
 <style>
-  /* 色彩与排版 Token 同步自 tools/设计规范.md（改动本页样式须同步更新规范） */
+  /* 色彩与排版 Token 同步自 tools/设计规范.md（v2.0，改动本页样式须同步更新规范） */
   :root {
-    --site-bg-page: #FAF9F6;
-    --site-bg-surface: #FFFFFF;
-    --site-bg-subtle: #F3F1EC;
-    --site-bg-callout: #F2F5F7;
-    --site-bg-hover: rgba(28, 27, 25, 0.04);
-    --site-ink-primary: #1C1B19;
-    --site-ink-secondary: #52504B;
-    --site-ink-muted: #74716A;
-    --site-border-subtle: #E6E3DC;
-    --site-border-strong: #D1CCC1;
-    --site-callout-border: #DCE5EA;
-    --site-accent: #1F5D7A;
-    --site-accent-hover: #16455B;
-    --site-accent-soft: rgba(31, 93, 122, 0.08);
-    --site-accent-border: rgba(31, 93, 122, 0.30);
-    --site-danger: #B9382C;
-    --site-danger-bg: #FDF3F2;
-    --site-danger-border: #F0D2CF;
-    --site-success: #236B4E;
-    --site-success-bg: #F0F7F4;
-    --site-token-bg: #E1EFF5;
+    --site-bg-page: #ffffff;
+    --site-bg-surface: #ffffff;
+    --site-bg-subtle: #f6f6f7;
+    --site-bg-callout: #f5f7ff;
+    --site-bg-hover: rgba(32, 31, 32, 0.04);
+    --site-ink-primary: #201f20;
+    --site-ink-secondary: #494949;
+    --site-ink-muted: #606060;
+    --site-border-subtle: #e2e2e3;
+    --site-border-strong: #c8c8c6;
+    --site-callout-border: #dce3fc;
+    --site-accent: #2e5bff;
+    --site-accent-hover: #1d47e6;
+    --site-accent-soft: rgba(46, 91, 255, 0.08);
+    --site-accent-border: rgba(46, 91, 255, 0.30);
+    --site-danger: #c6362b;
+    --site-danger-bg: #fdf3f2;
+    --site-danger-border: #f0d2cf;
+    --site-success: #236b4e;
+    --site-success-bg: #f0f7f4;
+    --site-token-bg: #e7eeff;
     --site-radius-sm: 6px;
-    --site-radius-md: 10px;
-    --site-radius-lg: 14px;
-    --site-shadow-sm: 0 1px 2px rgba(28, 27, 25, 0.04);
-    --site-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
-    --site-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+    --site-radius-md: 8px;
+    --site-radius-lg: 8px;
+    --site-radius-pill: 9999px;
+    --site-shadow-sm: none;
+    --site-font-sans: "Host Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+    --site-font-display: "Host Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
     --site-font-mono: "Sarasa Mono SC", "Maple Mono NF CN", "SF Mono", ui-monospace, Menlo, Consolas, "PingFang SC", monospace;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --site-bg-page: #151618;
-      --site-bg-surface: #1C1E21;
-      --site-bg-subtle: #23262B;
-      --site-bg-callout: #1A2228;
-      --site-bg-hover: rgba(232, 230, 225, 0.05);
-      --site-ink-primary: #E8E6E1;
-      --site-ink-secondary: #AAA79F;
-      --site-ink-muted: #8A8780;
-      --site-border-subtle: #2A2D33;
-      --site-border-strong: #3D424A;
-      --site-callout-border: #283640;
-      --site-accent: #6EB4D8;
-      --site-accent-hover: #92CBE8;
-      --site-accent-soft: rgba(110, 180, 216, 0.14);
-      --site-accent-border: rgba(110, 180, 216, 0.40);
-      --site-danger: #EA7E74;
-      --site-danger-bg: rgba(234, 126, 116, 0.13);
-      --site-danger-border: rgba(234, 126, 116, 0.28);
-      --site-success: #67BE9A;
+      --site-bg-page: #1b1b1f;
+      --site-bg-surface: #1b1b1f;
+      --site-bg-subtle: #161618;
+      --site-bg-callout: #1f2230;
+      --site-bg-hover: rgba(255, 255, 255, 0.05);
+      --site-ink-primary: #dfdfd6;
+      --site-ink-secondary: #b8b8c2;
+      --site-ink-muted: #9a9aa4;
+      --site-border-subtle: #2e2e32;
+      --site-border-strong: #3e3e44;
+      --site-callout-border: #2e344b;
+      --site-accent: #8aa4ff;
+      --site-accent-hover: #aec2ff;
+      --site-accent-soft: rgba(138, 164, 255, 0.15);
+      --site-accent-border: rgba(138, 164, 255, 0.45);
+      --site-danger: #f08076;
+      --site-danger-bg: rgba(240, 128, 118, 0.13);
+      --site-danger-border: rgba(240, 128, 118, 0.28);
+      --site-success: #67be9a;
       --site-success-bg: rgba(103, 190, 154, 0.14);
-      --site-token-bg: rgba(110, 180, 216, 0.22);
-      --site-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --site-token-bg: rgba(120, 148, 255, 0.22);
+      --site-shadow-sm: none;
     }
   }
 
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --site-bg-page: #151618;
-    --site-bg-surface: #1C1E21;
-    --site-bg-subtle: #23262B;
-    --site-bg-callout: #1A2228;
-    --site-bg-hover: rgba(232, 230, 225, 0.05);
-    --site-ink-primary: #E8E6E1;
-    --site-ink-secondary: #AAA79F;
-    --site-ink-muted: #8A8780;
-    --site-border-subtle: #2A2D33;
-    --site-border-strong: #3D424A;
-    --site-callout-border: #283640;
-    --site-accent: #6EB4D8;
-    --site-accent-hover: #92CBE8;
-    --site-accent-soft: rgba(110, 180, 216, 0.14);
-    --site-accent-border: rgba(110, 180, 216, 0.40);
-    --site-danger: #EA7E74;
-    --site-danger-bg: rgba(234, 126, 116, 0.13);
-    --site-danger-border: rgba(234, 126, 116, 0.28);
-    --site-success: #67BE9A;
+    --site-bg-page: #1b1b1f;
+    --site-bg-surface: #1b1b1f;
+    --site-bg-subtle: #161618;
+    --site-bg-callout: #1f2230;
+    --site-bg-hover: rgba(255, 255, 255, 0.05);
+    --site-ink-primary: #dfdfd6;
+    --site-ink-secondary: #b8b8c2;
+    --site-ink-muted: #9a9aa4;
+    --site-border-subtle: #2e2e32;
+    --site-border-strong: #3e3e44;
+    --site-callout-border: #2e344b;
+    --site-accent: #8aa4ff;
+    --site-accent-hover: #aec2ff;
+    --site-accent-soft: rgba(138, 164, 255, 0.15);
+    --site-accent-border: rgba(138, 164, 255, 0.45);
+    --site-danger: #f08076;
+    --site-danger-bg: rgba(240, 128, 118, 0.13);
+    --site-danger-border: rgba(240, 128, 118, 0.28);
+    --site-success: #67be9a;
     --site-success-bg: rgba(103, 190, 154, 0.14);
-    --site-token-bg: rgba(110, 180, 216, 0.22);
-    --site-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --site-token-bg: rgba(120, 148, 255, 0.22);
+    --site-shadow-sm: none;
   }
 
   * { box-sizing: border-box; }
@@ -383,10 +384,10 @@
 
   button.btn {
     font: 500 14.5px/1.2 var(--site-font-sans);
-    min-height: 38px;
-    padding: 8px 16px;
-    border: 1px solid var(--site-border-strong);
-    border-radius: var(--site-radius-sm);
+    min-height: 40px;
+    padding: 8px 18px;
+    border: 1px solid var(--site-border-subtle);
+    border-radius: var(--site-radius-pill);
     background: var(--site-bg-surface);
     color: var(--site-ink-primary);
     cursor: pointer;

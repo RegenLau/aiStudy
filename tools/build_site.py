@@ -34,7 +34,11 @@ MARKDOWN_EXTENSIONS = {
     "def_list": {},
     "footnotes": {},
     "md_in_html": {},
-    "toc": {"permalink": True, "slugify": {"object": "pymdownx.slugs.slugify", "kwds": {"case": "lower"}}},
+    "toc": {
+        "permalink": True,
+        "title": "页面导航",
+        "slugify": {"object": "pymdownx.slugs.slugify", "kwds": {"case": "lower"}},
+    },
     "pymdownx.arithmatex": {"generic": True},
     "pymdownx.caret": {},
     "pymdownx.details": {},
@@ -55,6 +59,9 @@ MARKDOWN_EXTENSIONS = {
 }
 
 SITE_CSS = ROOT / "tools" / "site.css"
+HOME_CSS = ROOT / "tools" / "home.css"
+ASSETS_DIR = ROOT / "tools" / "assets"
+OVERRIDES_DIR = ROOT / "tools" / "overrides"
 
 THEME_PALETTE = [
     {
@@ -205,15 +212,24 @@ def toml_value(value):
 def prepare():
     shutil.rmtree(BUILD, ignore_errors=True)
     DOCS.mkdir(parents=True)
-    shutil.copy(ROOT / "README.md", DOCS / "index.md")
+    readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
+    (DOCS / "index.md").write_text("---\ntemplate: home.html\n---\n\n" + readme_text, encoding="utf-8")
     for name in TOP_PAGES:
         shutil.copy(ROOT / name, DOCS / name)
     for name in SECTIONS:
         shutil.copytree(ROOT / name, DOCS / name, ignore=shutil.ignore_patterns(".DS_Store"))
+    assets_dir = DOCS / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
     if SITE_CSS.exists():
-        assets_dir = DOCS / "assets"
-        assets_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy(SITE_CSS, assets_dir / "site.css")
+    if HOME_CSS.exists():
+        shutil.copy(HOME_CSS, assets_dir / "home.css")
+    if ASSETS_DIR.exists():
+        for asset in ASSETS_DIR.iterdir():
+            if asset.is_file() and asset.name != ".DS_Store":
+                shutil.copy(asset, assets_dir / asset.name)
+    if OVERRIDES_DIR.exists():
+        shutil.copytree(OVERRIDES_DIR, BUILD / "overrides", ignore=shutil.ignore_patterns(".DS_Store"))
     for md_file in DOCS.rglob("*.md"):
         normalize_markdown(md_file)
 
@@ -225,6 +241,7 @@ def prepare():
         "site_url": SITE_URL,
         "repo_url": REPO_URL,
         "repo_name": "RegenLau/aiStudy",
+        "edit_uri": "blob/main/",
         "docs_dir": "docs",
         "site_dir": "site",
         # 演示页是和课程放在一起的 HTML 文件，用 .html 形式的地址，课程里的相对链接才不会错位
@@ -234,6 +251,7 @@ def prepare():
     }
     theme = {
         "language": "zh",
+        "custom_dir": "overrides",
         "font": False,
         "features": [
             "navigation.indexes",

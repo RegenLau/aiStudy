@@ -1,0 +1,39 @@
+<footer class="md-footer vp-doc-footer">
+  <div class="vp-doc-footer__inner">
+    <div class="vp-doc-footer__info">
+      {% set cur_url = (page.url if page and page.url else '') %}
+      {% if page and page.edit_url and not ('index.html' in cur_url) %}
+        <a class="vp-doc-footer__edit" href="{{ page.edit_url }}" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>在 GitHub 上查看此页源码</span>
+        </a>
+      {% elif config.repo_url %}
+        <a class="vp-doc-footer__edit" href="{{ config.repo_url }}" target="_blank" rel="noopener">
+          <span>在 GitHub 上查看完整仓库</span>
+        </a>
+      {% endif %}
+      <span class="vp-doc-footer__note">跟着 AI 学 AI · 纯 Markdown 正本</span>
+    </div>
+
+    {% if "navigation.footer" in features and (page.previous_page or page.next_page) %}
+      <nav class="vp-pager" aria-label="{{ lang.t('footer') }}">
+        <div class="vp-pager__slot">
+          {% if page.previous_page %}
+            <a href="{{ page.previous_page.url | url }}" class="vp-pager__link vp-pager__link--prev">
+              <span class="vp-pager__desc">上一页</span>
+              <span class="vp-pager__title">{{ page.previous_page.title }}</span>
+            </a>
+          {% endif %}
+        </div>
+        <div class="vp-pager__slot">
+          {% if page.next_page %}
+            <a href="{{ page.next_page.url | url }}" class="vp-pager__link vp-pager__link--next">
+              <span class="vp-pager__desc">下一页</span>
+              <span class="vp-pager__title">{{ page.next_page.title }}</span>
+            </a>
+          {% endif %}
+        </div>
+      </nav>
+    {% endif %}
+  </div>
+</footer>

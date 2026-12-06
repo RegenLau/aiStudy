@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ config.site_name }} · 一位 AI 产品经理的系统学习手册</title>
+  <meta name="description" content="{{ config.site_description }}">
+  <link rel="icon" href="{{ 'assets/images/favicon.png' | url }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ 'assets/home.css' | url }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <!-- 1. Site Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="{{ 'index.html' | url }}" aria-label="{{ config.site_name }} 首页">
+        <span class="brand-mark">{% include "partials/logo.html" %}</span>
+        <span class="brand-name">{{ config.site_name }}</span>
+      </a>
+
+      <nav class="header-nav" aria-label="主导航">
+        <a href="{{ '课程/index.html' | url }}">课程</a>
+        <a href="{{ '学习路线.html' | url }}">学习路线</a>
+        <a href="{{ '进度.html' | url }}">学习进度</a>
+        <a href="{{ '问答/index.html' | url }}">问答</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="text-action" href="{{ config.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="{{ '课程/阶段0-大模型基本原理/0-1-模型是怎么工作的.html' | url }}">开始阅读</a>
+      </div>
+
+      <button class="menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-nav" hidden>
+      <div class="container mobile-drawer-inner">
+        <nav class="mobile-links" aria-label="移动端导航">
+          <a href="{{ '课程/index.html' | url }}">课程</a>
+          <a href="{{ '学习路线.html' | url }}">学习路线</a>
+          <a href="{{ '进度.html' | url }}">学习进度</a>
+          <a href="{{ '问答/index.html' | url }}">问答</a>
+        </nav>
+        <div class="mobile-actions">
+          <a class="btn btn-primary" href="{{ '课程/阶段0-大模型基本原理/0-1-模型是怎么工作的.html' | url }}">开始阅读</a>
+          <a class="btn btn-outline" href="{{ config.repo_url }}" target="_blank" rel="noopener">GitHub 仓库</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 2. Hero -->
+    <section class="band band-hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title" class="display-title">跟着 AI 学 AI，<br>把原理读透再做产品</h1>
+          <p class="hero-lead">一位 AI 产品经理的系统学习手册：从提示词工程出发，经大模型原理、评测与上下文工程，一路走到 Agent 与产品化。</p>
+          <div class="action-row">
+            <a class="btn btn-primary" href="{{ '课程/阶段0-大模型基本原理/0-1-模型是怎么工作的.html' | url }}">开始第一课</a>
+            <a class="btn btn-outline" href="{{ '学习路线.html' | url }}">查看学习路线</a>
+          </div>
+          <p class="trust-caption">开源公开 · 纯 Markdown 正本 · 含互动原理演示</p>
+        </div>
+
+        <div class="hero-stats" aria-label="手册核心概览">
+          <div class="stat-item">
+            <div class="stat-value">8</div>
+            <div class="stat-label">个系统学习阶段（阶段 0 至阶段 7）</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">6</div>
+            <div class="stat-label">篇已整理课程与深度问答</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">1</div>
+            <div class="stat-label">个贯穿实战项目（客服工单周报）</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">100%</div>
+            <div class="stat-label">开源免费 · Markdown 正本留档</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Bio -->
+    <section class="band" id="author" aria-labelledby="bio-title">
+      <div class="container bio-grid">
+        <div class="bio-media">
+          <img class="bio-avatar" src="{{ 'assets/bio-portrait.jpg' | url }}" alt="RegenLau 几何风肖像插画" width="320" height="320" loading="eager">
+        </div>
+
+        <div class="bio-body">
+          <p class="eyebrow">作者与学习手账</p>
+          <h2 id="bio-title" class="section-title bio-name">RegenLau</h2>
+          <p class="bio-role">AI 产品经理 · 原理优先的系统学习记录</p>
+          <p class="body-copy">聊过的内容容易随会话丢失，零散技巧也很快过时。这份仓库用来把每一次和 AI 的系统学习沉淀成可复查、可验证的文字正本：用「客服工单周报」一个真实项目贯穿全部阶段，每学一个概念就落到产品决策、测试集与原型验证上。</p>
+          <div class="inline-links">
+            <a href="{{ '进度.html' | url }}">学习进度</a>
+            <a href="{{ '学习路线.html' | url }}">完整路线</a>
+            <a href="{{ config.repo_url }}" target="_blank" rel="noopener">GitHub 仓库</a>
+          </div>
+          <div class="action-row">
+            <a class="btn btn-primary" href="{{ '课程/阶段0-大模型基本原理/0-1-模型是怎么工作的.html' | url }}">读最新一课</a>
+            <a class="btn btn-outline" href="{{ '问答/学习路径评估.html' | url }}">看路径评估</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Benefits -->
+    <section class="band" id="benefits" aria-labelledby="benefits-title">
+      <div class="container benefits-grid">
+        <div class="benefits-content">
+          <h2 id="benefits-title" class="section-title">读完这套手册，你能做到什么</h2>
+          <div class="benefits-list">
+            <article class="benefit-item">
+              <span class="check-badge" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 5"/></svg>
+              </span>
+              <h3>做出靠谱的 AI 产品决策</h3>
+              <p>分清需求该不该用 AI、选提示词、检索、微调还是换模型，上线前把单次成本、延迟和兜底方案算清楚。</p>
+            </article>
+
+            <article class="benefit-item">
+              <span class="check-badge" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 5"/></svg>
+              </span>
+              <h3>用 AI 编程工具做出可运行原型</h3>
+              <p>不需要写生产级代码，但能亲手把想法跑成可交互原型，在真实数据上验证产品假设是否成立。</p>
+            </article>
+
+            <article class="benefit-item">
+              <span class="check-badge" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 5"/></svg>
+              </span>
+              <h3>独立建测试集、跑评测分析</h3>
+              <p>不再凭体感说「效果变好了」，而是亲手定通过标准、做错误归因分析，让每次改动都有独立证据。</p>
+            </article>
+
+            <article class="benefit-item">
+              <span class="check-badge" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 5"/></svg>
+              </span>
+              <h3>与工程师同频定位系统问题</h3>
+              <p>能读懂一次调用的完整上下文和 Agent 运行记录，准确讨论问题出在提示词、上下文、工具还是模型本身。</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="benefits-frame">
+          <img src="{{ 'assets/benefits-desk.jpg' | url }}" alt="AI 产品经理学习工作台插画" width="896" height="1120" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Blog / Course Index -->
+    <section class="band" id="curriculum" aria-labelledby="curriculum-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="curriculum-title" class="section-title">精选课程与最新笔记</h2>
+          <a class="section-link" href="{{ '课程/index.html' | url }}">查看全部课程 →</a>
+        </div>
+
+        <div class="posts-grid">
+          <a class="post-card" href="{{ '课程/阶段0-大模型基本原理/0-1-模型是怎么工作的.html' | url }}">
+            <div class="doc-thumb" aria-hidden="true">
+              <div class="doc-sheet">
+                <div class="doc-sheet-tag">阶段 0 · 第 1 课</div>
+                <div class="doc-sheet-title">模型是怎么工作的</div>
+                <div class="doc-sheet-bars">
+                  <div class="mini-bar"><span class="mini-tok">带</span><span class="mini-track"><i style="width:62%"></i></span><span class="mini-num">62%</span></div>
+                  <div class="mini-bar"><span class="mini-tok">出</span><span class="mini-track"><i style="width:15%"></i></span><span class="mini-num">15%</span></div>
+                  <div class="mini-bar"><span class="mini-tok">您</span><span class="mini-track"><i style="width:9%"></i></span><span class="mini-num">9%</span></div>
+                </div>
+                <div class="doc-sheet-lines"><span></span><span style="width:76%"></span></div>
+              </div>
+            </div>
+            <p class="post-meta">2026-12-06 · RegenLau · 含互动演示</p>
+            <h3 class="post-title">阶段 0 第 1 课：模型是怎么工作的</h3>
+            <p class="post-excerpt">从「逐个预测下一个 token」出发，一口气推导出上下文窗口、温度随机性、编造原因与多轮调用成本。</p>
+          </a>
+
+          <a class="post-card" href="{{ '课程/提示词工程/2-专家写提示词的九步流程.html' | url }}">
+            <div class="doc-thumb" aria-hidden="true">
+              <div class="doc-sheet">
+                <div class="doc-sheet-tag">提示词工程 · 教程</div>
+                <div class="doc-sheet-title">九步工作流程</div>
+                <div class="mini-steps">
+                  <span>01 动笔前</span>
+                  <span>02 写初稿</span>
+                  <span>03 迭代诊断</span>
+                  <span>04 收尾定稿</span>
+                </div>
+                <div class="doc-sheet-lines"><span></span><span style="width:84%"></span><span style="width:62%"></span></div>
+              </div>
+            </div>
+            <p class="post-meta">2026-10-18 · RegenLau · 提示词工程</p>
+            <h3 class="post-title">像专家一样写提示词：九步工作流程</h3>
+            <p class="post-excerpt">把写提示词当成给聪明新同事写任务交接，以「客服工单周报」贯穿动笔前准备、结构化起草与逐轮诊断。</p>
+          </a>
+
+          <a class="post-card" href="{{ '问答/模型怎么使用工具.html' | url }}">
+            <div class="doc-thumb" aria-hidden="true">
+              <div class="doc-sheet">
+                <div class="doc-sheet-tag">深度问答 · 原理</div>
+                <div class="doc-sheet-title">模型怎么使用工具</div>
+                <div class="mini-loop">
+                  <div class="mini-node">外部程序</div>
+                  <div class="mini-arrow">⇄</div>
+                  <div class="mini-node is-accent">语言模型</div>
+                </div>
+                <div class="doc-sheet-code">&lt;tool_call&gt;get_weather&lt;/tool_call&gt;</div>
+                <div class="doc-sheet-lines"><span style="width:72%"></span></div>
+              </div>
+            </div>
+            <p class="post-meta">2026-10-18 · RegenLau · 工具调用</p>
+            <h3 class="post-title">问答：模型怎么使用工具</h3>
+            <p class="post-excerpt">拆解模型与外部程序的两次接力过程，看清所谓「工具调用」与 Agent 循环背后的纯文本协议本质。</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Process -->
+    <section class="band" id="process" aria-labelledby="process-title">
+      <div class="container">
+        <div class="process-head">
+          <h2 id="process-title" class="section-title">这套手册是怎么学的</h2>
+          <p class="body-copy">不背转瞬即逝的热门名词，每一阶段都遵循同一套三步闭环，把抽象概念变成能在真实产品里落地的判断力。</p>
+        </div>
+
+        <div class="process-grid">
+          <div class="step-item">
+            <span class="step-num">01</span>
+            <h3>先吃透原理，再看产品名词</h3>
+            <p>Skill、MCP、Harness 会不断换叫法；上下文、工具调用、循环与评测才是底层不变的规律。每课先讲原理，再对照行业现状。</p>
+          </div>
+
+          <div class="step-item">
+            <span class="step-num">02</span>
+            <h3>用同一项目逐阶叠加实战</h3>
+            <p>从阶段 1 到阶段 7 全部围绕「客服工单周报」迭代演进，亲手体验提示词、检索、工具、Agent 到上线兜底的完整链路。</p>
+          </div>
+
+          <div class="step-item">
+            <span class="step-num">03</span>
+            <h3>拿独立测试集验证每次改动</h3>
+            <p>把评测提前到阶段 1，并配合离线交互演示页直观感受概率波动。好不好不由模型自评决定，而由真实样本和错误分类表证明。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Testimonials / Core Consensus -->
+    <section class="band" id="principles" aria-labelledby="principles-title">
+      <div class="container">
+        <h2 id="principles-title" class="section-title">支撑这套路线的核心共识</h2>
+
+        <figure class="quote-featured">
+          <div class="quote-mark" aria-hidden="true">“</div>
+          <blockquote>找到最小的一组高信号信息，让模型最有可能做出你想要的结果。</blockquote>
+          <figcaption class="quote-author">
+            <span class="avatar-monogram" aria-hidden="true">AN</span>
+            <div>
+              <div class="author-name">Anthropic 工程团队</div>
+              <div class="author-meta">Effective context engineering for AI agents（2025）· 引自阶段 2 上下文工程</div>
+            </div>
+          </figcaption>
+        </figure>
+
+        <div class="quote-grid">
+          <figure class="quote-secondary">
+            <div class="quote-mark quote-mark-sm" aria-hidden="true">“</div>
+            <blockquote>写评测（Evals）会成为 AI 产品经理的核心技能。定义「什么算好」本来就是产品经理的工作，没有测试集，改动变好还是变差只能凭感觉。</blockquote>
+            <figcaption class="quote-author">
+              <span class="avatar-monogram" aria-hidden="true">KW</span>
+              <div>
+                <div class="author-name">Kevin Weil</div>
+                <div class="author-meta">OpenAI 首席产品官 · 引自《学习路径评估》</div>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="quote-secondary">
+            <div class="quote-mark quote-mark-sm" aria-hidden="true">“</div>
+            <blockquote>模型的目标是写出「看起来最合理的下一个 token」，而不是「查证过的事实」。内部没有校验步骤，所以产品必须靠上下文约束、引用核对与人工确认兜底。</blockquote>
+            <figcaption class="quote-author">
+              <span class="avatar-monogram" aria-hidden="true">OA</span>
+              <div>
+                <div class="author-name">OpenAI Research</div>
+                <div class="author-meta">Why Language Models Hallucinate（2025）· 引自阶段 0 第 1 课</div>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Single Free Open-Source Plan -->
+    <section class="band" id="plan" aria-labelledby="plan-title">
+      <div class="container plan-wrap">
+        <div class="plan-header">
+          <h2 id="plan-title" class="section-title">完全免费的开源学习法</h2>
+          <p class="body-copy">全部课程、路线、问答与离线演示页都在 GitHub 公开，不设门槛。你可以直接在线精读，也可以克隆到本地让 AI 工具按进度持续带学。</p>
+        </div>
+
+        <div class="plan-card">
+          <div class="plan-card-top">
+            <h3 class="plan-name">免费开源学习法</h3>
+            <span class="plan-badge">永久免费</span>
+          </div>
+          <div class="plan-price-row">
+            <span class="plan-price">¥0</span>
+            <span class="plan-price-note">开源公开 · 持续更新 · 无账号门槛</span>
+          </div>
+          <p class="plan-desc">以纯 Markdown 作为唯一正本，兼顾网页精读、Obsidian 知识库与 Claude Code / Cursor / Codex 本地伴学，换电脑也不丢进度。</p>
+
+          <ul class="plan-checklist">
+            <li>
+              <span class="check-badge" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 5"/></svg></span>
+              <span>8 个阶段完整路线与 PM 决策视角</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 5"/></svg></span>
+              <span>配套单文件交互原理演示页（离线可用）</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 5"/></svg></span>
+              <span>内置中文全文检索与浅/深色阅读模式</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 5"/></svg></span>
+              <span>随仓提供 <code>AGENTS.md</code>，说「继续学习」自动续学</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 5"/></svg></span>
+              <span>纯 Markdown 文件夹结构，直接用 Obsidian 打开</span>
+            </li>
+            <li>
+              <span class="check-badge" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 5"/></svg></span>
+              <span>所有课程附一手论文、官方文档与动手练习</span>
+            </li>
+          </ul>
+
+          <div class="action-row">
+            <a class="btn btn-primary" href="{{ '课程/阶段0-大模型基本原理/0-1-模型是怎么工作的.html' | url }}">立即开始第一课</a>
+            <a class="btn btn-outline" href="{{ config.repo_url }}" target="_blank" rel="noopener">前往 GitHub 克隆</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FAQ -->
+    <section class="band" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <div class="faq-intro">
+          <h2 id="faq-title" class="section-title">常见问题</h2>
+          <p class="body-copy">关于适合人群、学习方式与本地运行，这里整理了最常被问到的六个问题。</p>
+          <a class="section-link" href="{{ config.repo_url }}/issues" target="_blank" rel="noopener">在 GitHub 提问题 →</a>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>这套学习手册适合什么背景的人？</summary>
+            <div class="faq-answer">
+              <p>主要面向希望系统建立 AI 产品判断力的产品经理（以及与 AI 团队协作的设计师和业务负责人）。内容从零散技巧升级为第一性原理，不堆砌数学公式，每课最后都会落到「PM 视角」和可执行练习。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>不会写代码也能跟着学完吗？</summary>
+            <div class="faq-answer">
+              <p>可以。这套路线的目标是让你能做 AI 产品决策、会用 AI 编程工具做出可运行原型、会自己建测试集和做错误分析，并不要求写生产级代码、训练模型或搭基础设施。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>为什么坚持用 Markdown 作为唯一正本？</summary>
+            <div class="faq-answer">
+              <p>聊天记录随时会因切换客户端或上下文过长而丢失。把进度、路线、课程、问答和练习全部沉淀在仓库里的 Markdown 文件里，既能在 GitHub 与 Obsidian 直接读，又能一键构建成带中文搜索的阅读网站，保证永远只有一份真相源。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>换电脑或换不同的 AI 客户端，怎么接着学？</summary>
+            <div class="faq-answer">
+              <p>克隆仓库并拉取最新进度后，用支持本地文件的 AI 工具（如 Claude Code、Cursor、Codex 等）打开文件夹并说「继续学习」，AI 会按根目录 <code>AGENTS.md</code> 先读 <code>进度.md</code> 再接着讲下一课；若用网页版聊天，上传 <code>AGENTS.md</code> 和 <code>进度.md</code> 即可衔接。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>如何在本地预览网站和互动演示页？</summary>
+            <div class="faq-answer">
+              <p>安装 Zensical（<code>pip install "zensical>=0.1,<0.2"</code>）后，在仓库根目录运行 <code>python3 tools/build_site.py --serve</code>，打开 <code>http://localhost:8000</code> 即可预览全站与全部离线互动演示页。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>课程内容和学习路线还会继续更新吗？</summary>
+            <div class="faq-answer">
+              <p>会持续按「学习进度」推进。目前已完成提示词工程与阶段 0 第 1 课，接下来按路线依次更新阶段 0 第 2 课（能力边界与技术选型）、阶段 1 评测入门，并从第 1 课重学阶段 2 上下文工程，所有进展都实时记录在「学习进度」页。</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 10. Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-columns">
+        <div class="footer-col">
+          <h3>学习内容</h3>
+          <ul>
+            <li><a href="{{ '课程/阶段0-大模型基本原理/0-1-模型是怎么工作的.html' | url }}">阶段 0：模型是怎么工作的</a></li>
+            <li><a href="{{ '课程/提示词工程/2-专家写提示词的九步流程.html' | url }}">提示词工程：九步流程</a></li>
+            <li><a href="{{ '问答/模型怎么使用工具.html' | url }}">问答：模型怎么使用工具</a></li>
+            <li><a href="{{ '课程/阶段0-大模型基本原理/0-1-演示-逐个预测与温度.html' | url }}">互动演示：逐个预测与温度</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>系统导航</h3>
+          <ul>
+            <li><a href="{{ '学习路线.html' | url }}">完整学习路线</a></li>
+            <li><a href="{{ '进度.html' | url }}">当前学习进度</a></li>
+            <li><a href="{{ '课程/index.html' | url }}">全部课程目录</a></li>
+            <li><a href="{{ '练习/index.html' | url }}">课后练习区</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>项目与开源</h3>
+          <ul>
+            <li><a href="{{ config.repo_url }}" target="_blank" rel="noopener">GitHub 源码仓库</a></li>
+            <li><a href="{{ config.repo_url }}/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md 伴学说明</a></li>
+            <li><a href="{{ config.repo_url }}/blob/main/tools/设计规范.md" target="_blank" rel="noopener">阅读网站设计规范</a></li>
+            <li><a href="{{ '问答/学习路径评估.html' | url }}">学习路径评估记录</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-brand-bar" aria-hidden="true">
+        <div class="footer-wordmark">AI Study</div>
+        <div class="footer-tagline">跟着 AI 学 AI · 一位 AI 产品经理的系统学习手册</div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 {{ config.site_name }} · RegenLau · 开源公开学习记录</p>
+        <div class="footer-social">
+          <a href="{{ config.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+          <a href="{{ '学习路线.html' | url }}">学习路线</a>
+          <a href="{{ '进度.html' | url }}">学习进度</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const btn = document.querySelector(".menu-toggle");
+      const drawer = document.getElementById("mobile-nav");
+      if (!btn || !drawer) return;
+
+      function setOpen(open) {
+        btn.setAttribute("aria-expanded", String(open));
+        btn.setAttribute("aria-label", open ? "关闭导航菜单" : "打开导航菜单");
+        drawer.hidden = !open;
+        document.body.classList.toggle("nav-open", open);
+      }
+
+      btn.addEventListener("click", () => {
+        setOpen(btn.getAttribute("aria-expanded") !== "true");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") {
+          setOpen(false);
+          btn.focus();
+        }
+      });
+
+      drawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => setOpen(false));
+      });
+    })();
+  </script>
+</body>
+</html>
